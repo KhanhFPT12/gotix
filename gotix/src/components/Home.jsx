@@ -1,9 +1,25 @@
-import React, { useState } from 'react';
-import { Search, Calendar, MapPin, Star, TrendingUp, Film, Bus, Music, ChevronRight, Clock, Heart } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Search, Calendar, MapPin, Star, TrendingUp, Film, Bus, Music, ChevronRight, Clock, Heart, User, LogIn } from 'lucide-react';
+import Login from './Login';
+import Register from './Register';
+import { useNavigate } from 'react-router-dom';
 
 export default function GoTixHome() {
   const [activeTab, setActiveTab] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [showLoginModal, setShowLoginModal] = useState(false);
+  const [showRegisterModal, setShowRegisterModal] = useState(false);
+  const [user, setUser] = useState(null);
+  const navigate = useNavigate();
+
+  // Check if user is logged in
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    const userData = localStorage.getItem('user');
+    if (token && userData) {
+      setUser(JSON.parse(userData));
+    }
+  }, []);
 
   const categories = [
     { id: 'all', name: 'Tất cả', icon: TrendingUp },
@@ -65,6 +81,25 @@ export default function GoTixHome() {
     ? featuredEvents 
     : featuredEvents.filter(event => event.category === activeTab);
 
+  const handleLoginClick = () => {
+    setShowLoginModal(true);
+  };
+
+  const handleRegisterClick = () => {
+    setShowRegisterModal(true);
+  };
+
+  const handleLogout = () => {
+    localStorage.removeItem('token');
+    localStorage.removeItem('user');
+    setUser(null);
+    window.location.reload();
+  };
+
+  const handleLoginRedirect = () => {
+    navigate('/login');
+  };
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-purple-50">
       {/* Header */}
@@ -82,9 +117,35 @@ export default function GoTixHome() {
             <button className="p-2 hover:bg-gray-100 rounded-lg transition">
               <Heart className="w-5 h-5 text-gray-600" />
             </button>
-            <button className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-4 py-2 rounded-lg font-medium hover:shadow-lg transition">
-              Đăng nhập
-            </button>
+            {!user ? (
+              <button 
+                onClick={handleLoginRedirect}
+                className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-2 rounded-lg font-medium hover:shadow-lg transition flex items-center space-x-2"
+              >
+                <LogIn className="w-4 h-4" />
+                <span>Đăng nhập</span>
+              </button>
+            ) : (
+              <div className="flex items-center space-x-4">
+                <div className="flex items-center space-x-2">
+                  <div className="bg-indigo-100 p-2 rounded-full">
+                    <User className="w-5 h-5 text-indigo-600" />
+                  </div>
+                  <div className="hidden md:block">
+                    <p className="text-sm font-medium text-gray-900">
+                      {user.firstName} {user.lastName}
+                    </p>
+                    <p className="text-xs text-gray-500">{user.email}</p>
+                  </div>
+                </div>
+                <button 
+                  onClick={handleLogout}
+                  className="bg-red-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-red-600 transition"
+                >
+                  Đăng xuất
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </header>
@@ -295,6 +356,28 @@ export default function GoTixHome() {
           </div>
         </div>
       </footer>
+
+      {/* Login Modal */}
+      {showLoginModal && (
+        <Login 
+          onClose={() => setShowLoginModal(false)}
+          onSwitchToRegister={() => {
+            setShowLoginModal(false);
+            setShowRegisterModal(true);
+          }}
+        />
+      )}
+
+      {/* Register Modal */}
+      {showRegisterModal && (
+        <Register 
+          onClose={() => setShowRegisterModal(false)}
+          onSwitchToLogin={() => {
+            setShowRegisterModal(false);
+            setShowLoginModal(true);
+          }}
+        />
+      )}
     </div>
   );
 }

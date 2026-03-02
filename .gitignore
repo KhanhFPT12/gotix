@@ -1,0 +1,53 @@
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Dependencies
+node_modules/
+package-lock.json
+yarn.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*.sublime-workspace
+*.sublime-project
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+
+# Build & Dist
+dist/
+build/
+.next/
+out/
+
+# Testing
+coverage/
+.pytest_cache/
+
+# Misc
+.cache/
+temp/
+tmp/
+
+# Backend
+backend/node_modules/
+backend/.env
+backend/.env.local
+
+# Frontend
+gotix/node_modules/
+gotix/.env
+gotix/.env.local
+gotix/build/
